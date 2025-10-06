@@ -1,0 +1,12 @@
+/* static/css/style.css */
+body { font-family: Arial, sans-serif; background:#f5f7fa; margin:0; padding:20px; }
+.app { max-width:720px; margin:0 auto; background:white; padding:20px; border-radius:8px; box-shadow:0 2px 10px rgba(0,0,0,.08); }
+h1 { margin-top:0; font-size:20px; }
+.chat { height: 400px; overflow:auto; border:1px solid #eee; padding:10px; border-radius:6px; background:#fafafa; }
+.msg { margin:8px 0; padding:10px; border-radius:10px; max-width:80%; }
+.msg.user { background:#dbeafe; margin-left:auto; text-align:right; }
+.msg.bot { background:#f1f5f9; margin-right:auto; }
+.controls { display:flex; gap:8px; margin-top:12px; align-items:center; }
+.controls input[type="text"] { flex:1; padding:10px; border:1px solid #ddd; border-radius:6px; }
+.controls button { padding:10px 14px; border-radius:6px; border:none; background:#2563eb; color:white; cursor:pointer; }
+.controls button[disabled] { opacity:.5; cursor:not-allowed; }
