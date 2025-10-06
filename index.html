@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Santoshi — AI Assistant</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: black;
+      margin: 0;
+      padding: 20px;
+    }
+    .app {
+      max-width: 720px;
+      margin: 0 auto;
+      background: rgb(55, 108, 129);
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 2px 10px goldenrod
+    }
+    h1 {
+      margin-top: 0;
+      font-size: 20px;
+      text-align: center;
+      color: red;
+    }
+    .chat {
+      height: 400px;
+      overflow: auto;
+      border: 1px solid #7b0e0e;
+      padding: 10px;
+      border-radius: 6px;
+      background: aqua;
+    }
+    .msg {
+      margin: 8px 0;
+      padding: 10px;
+      border-radius: 10px;
+      max-width: 80%;
+    }
+    .msg.user {
+      background: grey;
+      margin-left: auto;
+      text-align: right;
+    }
+    .msg.bot {
+      background: brown;
+      margin-right: auto;
+    }
+    .controls {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+      align-items: center;
+    }
+    .controls input[type="text"] {
+      flex: 1;
+      padding: 10px;
+      border: 1px solid #f1b0b0;
+      border-radius: 6px;
+    }
+    .controls button {
+      padding: 10px 14px;
+      border-radius: 6px;
+      border: none;
+      background: #3e578c;
+      color: rgb(144, 160, 24);
+      cursor: pointer;
+    }
+    .controls button[disabled] {
+      opacity: .5;
+      cursor: not-allowed;
+    }
+    .controls label {
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <h1>🤖 Santoshi — AI Assistant</h1>
+
+    <div id="chat" class="chat"></div>
+
+    <div class="controls">
+      <input id="input" type="text" placeholder="Type your message or press the microphone" />
+      <button id="send">Send</button>
+      <button id="mic">🎤</button>
+      <label><input id="client-tts" type="checkbox" checked> client TTS</label>
+    </div>
+  </div>
+
+  <script>
+    const chatEl = document.getElementById('chat');
+    const inputEl = document.getElementById('input');
+    const sendBtn = document.getElementById('send');
+    const micBtn = document.getElementById('mic');
+    const clientTTSCb = document.getElementById('client-tts');
+
+    function appendMessage(who, text) {
+      const d = document.createElement('div');
+      d.className = `msg ${who}`;
+      d.textContent = text;
+      chatEl.appendChild(d);
+      chatEl.scrollTop = chatEl.scrollHeight;
+    }
+
+    async function sendMessage(text) {
+      appendMessage('user', text);
+      const res = await fetch('/api/query', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ text, speak: false })
+      });
+      const data = await res.json();
+      appendMessage('bot', data.reply || 'Sorry, no response.');
+      if (clientTTSCb.checked) {
+        const ut = new SpeechSynthesisUtterance(data.reply || '');
+        speechSynthesis.speak(ut);
+      }
+    }
+
+    sendBtn.addEventListener('click', () => {
+      const text = inputEl.value.trim();
+      if (!text) return;
+      inputEl.value = '';
+      sendMessage(text);
+    });
+
+    inputEl.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') sendBtn.click();
+    });
+
+    // Web Speech API for voice input
+    let recognition = null;
+    if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      recognition = new SR();
+      recognition.continuous = false;
+      recognition.interimResults = false;
+      recognition.lang = 'en-US';
+
+      recognition.onresult = (e) => {
+        const text = e.results[0][0].transcript;
+        appendMessage('user', text);
+        sendMessage(text);
+      };
+      recognition.onerror = (e) => console.error('Speech error', e);
+    } else {
+      micBtn.disabled = true;
+      micBtn.title = 'Speech recognition not supported in this browser';
+    }
+
+    micBtn.addEventListener('click', () => {
+      if (!recognition) return alert('Speech recognition not supported in this browser.');
+      recognition.start();
+    });
+  </script>
+</body>
+</html>
